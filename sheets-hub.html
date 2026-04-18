@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centro de Folhas</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F4F2FA;
+    --surface: #FFFFFF;
+    --surface2: #EDE9F7;
+    --border: #DDD8F0;
+    --border2: #C4BCDF;
+    --text: #1A1628;
+    --text2: #6B5F8A;
+    --text3: #9E94BA;
+    --accent: #6C3FC5;
+    --accent-light: #EDE9F7;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  /* subtle grid texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, #6C3FC510 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  /* Header */
+  .header { margin-bottom: 2.5rem; }
+  .header-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon { width: 40px; height: 40px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+  .brand-icon svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .brand-text h1 { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 500; letter-spacing: -0.3px; }
+  .brand-text p { font-size: 12px; color: var(--text2); margin-top: 1px; }
+  .header-actions { display: flex; gap: 8px; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; gap: 6px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 400; padding: 8px 16px; border-radius: 8px; cursor: pointer; transition: all 0.15s; border: 1px solid transparent; text-decoration: none; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: #5530A8; }
+  .btn-ghost { background: var(--surface); color: var(--text2); border-color: var(--border); }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); border-color: var(--border2); }
+  .btn-icon { padding: 6px 10px; }
+
+  /* Search bar */
+  .search-wrap { margin: 1.2rem 0 0; position: relative; }
+  .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; stroke: var(--text3); fill: none; stroke-width: 2; stroke-linecap: round; }
+  .search-input { width: 100%; padding: 10px 14px 10px 36px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text); outline: none; transition: border-color 0.15s; }
+  .search-input:focus { border-color: var(--border2); }
+  .search-input::placeholder { color: var(--text3); }
+
+  /* Stats strip */
+  .stats { display: flex; gap: 6px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .stat-pill { font-size: 12px; color: var(--text2); background: var(--surface); border: 1px solid var(--border); padding: 4px 12px; border-radius: 20px; }
+  .stat-pill b { color: var(--text); font-weight: 500; }
+
+  /* Categories */
+  .cats { display: flex; flex-direction: column; gap: 1rem; }
+
+  .cat { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: box-shadow 0.2s; }
+  .cat:hover { box-shadow: 0 4px 20px rgba(108,63,197,0.10); }
+
+  .cat-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; cursor: pointer; user-select: none; }
+  .cat-head-left { display: flex; align-items: center; gap: 10px; }
+  .cat-stripe { width: 4px; height: 28px; border-radius: 2px; flex-shrink: 0; }
+  .cat-name-wrap {}
+  .cat-title { font-size: 14px; font-weight: 500; }
+  .cat-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .cat-badge { font-size: 11px; background: var(--surface2); color: var(--text2); padding: 2px 8px; border-radius: 20px; border: 1px solid var(--border); }
+  .cat-head-right { display: flex; align-items: center; gap: 6px; }
+  .icon-btn { background: none; border: 1px solid transparent; border-radius: 7px; cursor: pointer; color: var(--text3); font-size: 14px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; transition: all 0.12s; }
+  .icon-btn:hover { background: var(--surface2); border-color: var(--border); color: var(--text); }
+  .chevron { transition: transform 0.2s; font-size: 12px; }
+  .chevron.open { transform: rotate(180deg); }
+
+  .cat-body { border-top: 1px solid var(--border); }
+  .cat-body.collapsed { display: none; }
+
+  /* Links grid */
+  .links-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .link-card { display: flex; align-items: flex-start; gap: 10px; padding: 12px 18px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); cursor: pointer; text-decoration: none; color: inherit; transition: background 0.12s; position: relative; }
+  .link-card:hover { background: var(--surface2); }
+  .link-em { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .link-info { flex: 1; min-width: 0; }
+  .link-title { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .link-url { font-size: 11px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .link-del { position: absolute; top: 8px; right: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; width: 20px; height: 20px; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.12s; color: var(--text3); }
+  .link-card:hover .link-del { opacity: 1; }
+  .link-del:hover { background: #fde8e8; border-color: #f5c6c6; color: #c0392b; }
+
+  .no-links { padding: 16px 18px; font-size: 13px; color: var(--text3); font-style: italic; }
+
+  /* Add link row */
+  .add-link-row { display: flex; gap: 8px; padding: 10px 18px; background: var(--surface2); align-items: center; border-top: 1px solid var(--border); flex-wrap: wrap; }
+  .add-link-row input { flex: 1; min-width: 140px; font-family: 'DM Sans', sans-serif; font-size: 12px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text); outline: none; transition: border-color 0.15s; }
+  .add-link-row input:focus { border-color: var(--border2); }
+  .add-link-row .btn { font-size: 12px; padding: 7px 14px; }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 4rem 2rem; }
+  .empty-icon { font-size: 40px; margin-bottom: 1rem; }
+  .empty h3 { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 500; margin-bottom: 8px; }
+  .empty p { color: var(--text2); font-size: 14px; }
+
+  /* Modal */
+  .overlay { position: fixed; inset: 0; background: rgba(10,8,6,0.45); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 1rem; backdrop-filter: blur(2px); }
+  .overlay.hidden { display: none; }
+  .modal { background: var(--surface); border-radius: 16px; border: 1px solid var(--border2); padding: 24px; width: 100%; max-width: 380px; box-shadow: 0 20px 60px rgba(108,63,197,0.18); }
+  .modal h2 { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 500; margin-bottom: 18px; }
+  .field { margin-bottom: 14px; }
+  .field label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 5px; font-weight: 500; letter-spacing: 0.3px; text-transform: uppercase; }
+  .field input, .field select { width: 100%; font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 9px 12px; border: 1px solid var(--border2); border-radius: 8px; background: var(--surface2); color: var(--text); outline: none; transition: border-color 0.15s; }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+  .color-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cswatch { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: all 0.12s; }
+  .cswatch.on { border-color: var(--text); transform: scale(1.15); }
+  .icon-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .icon-opt { width: 34px; height: 34px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface2); cursor: pointer; font-size: 17px; display: flex; align-items: center; justify-content: center; transition: all 0.12s; }
+  .icon-opt.on { border-color: var(--accent); background: var(--accent-light); }
+  .modal-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(60px); background: var(--text); color: #fff; font-size: 13px; padding: 10px 18px; border-radius: 10px; transition: transform 0.25s; z-index: 200; pointer-events: none; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 500px) {
+    .links-grid { grid-template-columns: 1fr; }
+    .add-link-row { flex-direction: column; }
+    .add-link-row input { width: 100%; }
+  }
+
+  .data-footer { margin-top: 3rem; padding: 1.25rem 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+  .data-footer-label { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .data-footer-desc { font-size: 12px; color: var(--text2); margin-bottom: 14px; line-height: 1.5; }
+  .data-footer-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .data-footer-note { font-size: 11px; color: var(--text3); margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>Centro de Folhas</h1>
+          <p>Os teus links, sempre à mão</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" onclick="openCatModal()">+ Nova categoria</button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="search" type="text" placeholder="Pesquisar links e categorias..." oninput="renderAll()">
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+  <div class="cats" id="cats"></div>
+  <div class="empty hidden" id="empty">
+    <div class="empty-icon">🗂️</div>
+    <h3>Nenhuma categoria ainda</h3>
+    <p>Clica em <b>+ Nova categoria</b> para começar</p>
+  </div>
+
+  <div class="data-footer">
+    <div class="data-footer-label">Guardar &amp; Restaurar dados</div>
+    <div class="data-footer-desc">Exporta os teus links para um ficheiro de segurança, ou importa um ficheiro guardado anteriormente.</div>
+    <div class="data-footer-btns">
+      <button class="btn btn-ghost" onclick="exportData()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar cópia de segurança
+      </button>
+      <button class="btn btn-ghost" onclick="document.getElementById('import-input').click()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Importar ficheiro
+      </button>
+      <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+    <div class="data-footer-note">⚠ Importar substitui todos os dados atuais.</div>
+  </div>
+</div>
+
+<!-- Modal de categoria -->
+<div class="overlay hidden" id="cat-overlay">
+  <div class="modal">
+    <h2 id="cat-modal-title">Nova categoria</h2>
+    <div class="field">
+      <label>Nome</label>
+      <input type="text" id="cat-name" placeholder="ex: Finanças, Trabalho, Pessoal...">
+    </div>
+    <div class="field">
+      <label>Descrição (opcional)</label>
+      <input type="text" id="cat-desc" placeholder="O que está aqui?">
+    </div>
+    <div class="field">
+      <label>Cor</label>
+      <div class="color-row" id="color-row"></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeModals()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveCat()">Guardar categoria</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de link -->
+<div class="overlay hidden" id="link-overlay">
+  <div class="modal">
+    <h2>Adicionar link</h2>
+    <div class="field">
+      <label>URL</label>
+      <input type="url" id="link-url" placeholder="https://...">
+    </div>
+    <div class="field">
+      <label>Nome</label>
+      <input type="text" id="link-name" placeholder="Nome da folha">
+    </div>
+    <div class="field">
+      <label>Descrição (opcional)</label>
+      <input type="text" id="link-desc" placeholder="O que contém esta folha?">
+    </div>
+    <div class="field">
+      <label>Ícone</label>
+      <div class="icon-row" id="icon-row"></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeModals()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveLink()">Adicionar link</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const COLORS = ['#6C3FC5','#9B59B6','#5B8DD9','#C0519A','#7E57C2','#4A90B8','#A855A0','#8B6FD4','#5C7ED4','#C2677A'];
+const ICONS = ['📊','📋','📁','💼','📌','🗂️','📝','🔗','⚙️','🚀','📈','🎯','💰','📅','🏗️','🧪','📦','🔑','🌐','✅'];
+
+let data = JSON.parse(localStorage.getItem('sheetsHub') || 'null') || {
+  cats: [
+    { id: 1, name: 'Finanças', desc: 'Orçamentos e folhas de pagamento', color: '#6C3FC5', collapsed: false, links: [
+      { id: 1, name: 'Orçamento T4', url: 'https://docs.google.com/spreadsheets', desc: 'Orçamento anual', icon: '📊' },
+      { id: 2, name: 'Salários', url: 'https://docs.google.com/spreadsheets', desc: 'Folha de pagamento mensal', icon: '💼' },
+    ]},
+    { id: 2, name: 'Projetos', desc: 'Roteiros e rastreadores', color: '#5B8DD9', collapsed: false, links: [
+      { id: 1, name: 'Roteiro 2025', url: 'https://docs.google.com/spreadsheets', desc: 'Plano de produto', icon: '🚀' },
+    ]},
+  ],
+  nextCatId: 10,
+  nextLinkId: 100,
+};
+
+let editCatId = null;
+let addLinkCatId = null;
+let selColor = COLORS[0];
+let selIcon = ICONS[0];
+
+function save() {
+  localStorage.setItem('sheetsHub', JSON.stringify(data));
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function renderAll() {
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const catsEl = document.getElementById('cats');
+  const emptyEl = document.getElementById('empty');
+  const statsEl = document.getElementById('stats');
+
+  let totalLinks = 0;
+  data.cats.forEach(c => totalLinks += c.links.length);
+
+  statsEl.innerHTML = `
+    <div class="stat-pill"><b>${data.cats.length}</b> categorias</div>
+    <div class="stat-pill"><b>${totalLinks}</b> links no total</div>
+  `;
+
+  if (data.cats.length === 0) {
+    catsEl.innerHTML = '';
+    emptyEl.classList.remove('hidden');
+    return;
+  }
+  emptyEl.classList.add('hidden');
+
+  catsEl.innerHTML = data.cats.map(cat => {
+    const filteredLinks = q
+      ? cat.links.filter(l => l.name.toLowerCase().includes(q) || (l.desc||'').toLowerCase().includes(q) || l.url.toLowerCase().includes(q))
+      : cat.links;
+
+    if (q && filteredLinks.length === 0) return '';
+
+    const linksHtml = filteredLinks.length === 0
+      ? `<div class="no-links">Ainda sem links — adiciona um abaixo</div>`
+      : filteredLinks.map(l => `
+        <a class="link-card" href="${l.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+          <div class="link-em" style="background:${cat.color}22">${l.icon}</div>
+          <div class="link-info">
+            <div class="link-title">${l.name}</div>
+            <div class="link-url">${l.url.replace(/^https?:\/\//, '')}</div>
+            ${l.desc ? `<div class="link-url" style="color:var(--text2);margin-top:1px">${l.desc}</div>` : ''}
+          </div>
+          <button class="link-del" onclick="event.preventDefault();event.stopPropagation();deleteLink(${cat.id},${l.id})" title="Remover">✕</button>
+        </a>
+      `).join('');
+
+    return `
+      <div class="cat" id="cat-${cat.id}">
+        <div class="cat-head" onclick="toggleCat(${cat.id})">
+          <div class="cat-head-left">
+            <div class="cat-stripe" style="background:${cat.color}"></div>
+            <div class="cat-name-wrap">
+              <div class="cat-title">${cat.name}</div>
+              ${cat.desc ? `<div class="cat-sub">${cat.desc}</div>` : ''}
+            </div>
+            <span class="cat-badge">${filteredLinks.length}</span>
+          </div>
+          <div class="cat-head-right">
+            <button class="icon-btn" onclick="event.stopPropagation();openEditCat(${cat.id})" title="Editar categoria">✎</button>
+            <button class="icon-btn" onclick="event.stopPropagation();deleteCat(${cat.id})" title="Eliminar categoria">🗑</button>
+            <span class="chevron ${cat.collapsed ? '' : 'open'}">▾</span>
+          </div>
+        </div>
+        <div class="cat-body ${cat.collapsed ? 'collapsed' : ''}">
+          <div class="links-grid">${linksHtml}</div>
+          <div class="add-link-row">
+            <input type="url" id="qu-${cat.id}" placeholder="Cola o URL aqui..." onkeydown="if(event.key==='Enter')quickAdd(${cat.id})">
+            <input type="text" id="qn-${cat.id}" placeholder="Nome" onkeydown="if(event.key==='Enter')quickAdd(${cat.id})" style="max-width:130px">
+            <button class="btn btn-ghost" onclick="quickAdd(${cat.id})">Adicionar</button>
+            <button class="btn btn-ghost" onclick="openLinkModal(${cat.id})" title="Mais opções">+opções</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleCat(id) {
+  const cat = data.cats.find(c => c.id === id);
+  if (cat) { cat.collapsed = !cat.collapsed; save(); renderAll(); }
+}
+
+function quickAdd(catId) {
+  const urlEl = document.getElementById('qu-' + catId);
+  const nameEl = document.getElementById('qn-' + catId);
+  const url = urlEl.value.trim();
+  if (!url) return;
+  const name = nameEl.value.trim() || new URL(url.startsWith('http') ? url : 'https://'+url).hostname;
+  const cat = data.cats.find(c => c.id === catId);
+  cat.links.push({ id: data.nextLinkId++, name, url: url.startsWith('http') ? url : 'https://'+url, desc: '', icon: '🔗' });
+  save(); renderAll(); toast('Link adicionado');
+}
+
+function deleteLink(catId, linkId) {
+  if (!confirm('Remover este link?')) return;
+  const cat = data.cats.find(c => c.id === catId);
+  cat.links = cat.links.filter(l => l.id !== linkId);
+  save(); renderAll(); toast('Link removido');
+}
+
+function deleteCat(catId) {
+  if (!confirm('Eliminar esta categoria e todos os seus links?')) return;
+  data.cats = data.cats.filter(c => c.id !== catId);
+  save(); renderAll(); toast('Categoria eliminada');
+}
+
+// Modal de categoria
+function openCatModal() {
+  editCatId = null;
+  document.getElementById('cat-modal-title').textContent = 'Nova categoria';
+  document.getElementById('cat-name').value = '';
+  document.getElementById('cat-desc').value = '';
+  selColor = COLORS[0];
+  buildColorRow();
+  document.getElementById('cat-overlay').classList.remove('hidden');
+  setTimeout(() => document.getElementById('cat-name').focus(), 50);
+}
+
+function openEditCat(id) {
+  editCatId = id;
+  const cat = data.cats.find(c => c.id === id);
+  document.getElementById('cat-modal-title').textContent = 'Editar categoria';
+  document.getElementById('cat-name').value = cat.name;
+  document.getElementById('cat-desc').value = cat.desc || '';
+  selColor = cat.color;
+  buildColorRow();
+  document.getElementById('cat-overlay').classList.remove('hidden');
+  setTimeout(() => document.getElementById('cat-name').focus(), 50);
+}
+
+function buildColorRow() {
+  document.getElementById('color-row').innerHTML = COLORS.map((c,i) =>
+    `<div class="cswatch ${c===selColor?'on':''}" style="background:${c}" onclick="selColor='${c}';buildColorRow()"></div>`
+  ).join('');
+}
+
+function saveCat() {
+  const name = document.getElementById('cat-name').value.trim();
+  if (!name) { alert('Por favor introduz um nome'); return; }
+  const desc = document.getElementById('cat-desc').value.trim();
+  if (editCatId) {
+    const cat = data.cats.find(c => c.id === editCatId);
+    cat.name = name; cat.desc = desc; cat.color = selColor;
+  } else {
+    data.cats.push({ id: data.nextCatId++, name, desc, color: selColor, collapsed: false, links: [] });
+  }
+  save(); closeModals(); renderAll(); toast(editCatId ? 'Categoria atualizada' : 'Categoria adicionada');
+}
+
+// Modal de link
+function openLinkModal(catId) {
+  addLinkCatId = catId;
+  document.getElementById('link-url').value = '';
+  document.getElementById('link-name').value = '';
+  document.getElementById('link-desc').value = '';
+  selIcon = ICONS[0];
+  buildIconRow();
+  document.getElementById('link-overlay').classList.remove('hidden');
+  setTimeout(() => document.getElementById('link-url').focus(), 50);
+}
+
+function buildIconRow() {
+  document.getElementById('icon-row').innerHTML = ICONS.map(ic =>
+    `<div class="icon-opt ${ic===selIcon?'on':''}" onclick="selIcon='${ic}';buildIconRow()">${ic}</div>`
+  ).join('');
+}
+
+function saveLink() {
+  const url = document.getElementById('link-url').value.trim();
+  if (!url) { alert('Por favor introduz um URL'); return; }
+  const name = document.getElementById('link-name').value.trim() || 'Link';
+  const desc = document.getElementById('link-desc').value.trim();
+  const cat = data.cats.find(c => c.id === addLinkCatId);
+  cat.links.push({ id: data.nextLinkId++, name, url: url.startsWith('http') ? url : 'https://'+url, desc, icon: selIcon });
+  save(); closeModals(); renderAll(); toast('Link adicionado');
+}
+
+function closeModals() {
+  document.getElementById('cat-overlay').classList.add('hidden');
+  document.getElementById('link-overlay').classList.add('hidden');
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModals();
+  if ((e.key === 'Enter') && !document.getElementById('cat-overlay').classList.contains('hidden')) saveCat();
+  if ((e.key === 'Enter') && !document.getElementById('link-overlay').classList.contains('hidden')) saveLink();
+});
+
+// Click outside to close
+['cat-overlay','link-overlay'].forEach(id => {
+  document.getElementById(id).addEventListener('click', e => { if (e.target.id === id) closeModals(); });
+});
+
+// Export
+function exportData() {
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sheets-hub-backup.json';
+  a.click();
+  toast('Dados exportados!');
+}
+
+// Import
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!imported.cats || !Array.isArray(imported.cats)) throw new Error();
+      if (!confirm('Isto vai substituir todos os dados atuais. Tens a certeza?')) return;
+      data = imported;
+      save();
+      renderAll();
+      toast('Dados importados com sucesso!');
+    } catch {
+      alert('Ficheiro inválido. Certifica-te que é um ficheiro exportado deste hub.');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+buildColorRow();
+renderAll();
+</script>
+</body>
+</html>
