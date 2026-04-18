@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centro de Folhas - Sincronizado</title>
+    </head>
+<body>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+  // A sua configuração extraída do painel do Firebase
+  const firebaseConfig = {
+    apiKey: "AIzaSyD8QvKcYrd4_IRse7jIwtJVyuPEab1gUXU",
+    authDomain: "meucentrodefolhas.firebaseapp.com",
+    databaseURL: "https://meucentrodefolhas-default-rtdb.firebaseio.com", 
+    projectId: "meucentrodefolhas",
+    storageBucket: "meucentrodefolhas.firebasestorage.app",
+    messagingSenderId: "818413513918",
+    appId: "1:818413513918:web:c564cba8b45a927c502ef"
+  };
+
+  // Inicializar o Firebase
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database().ref('sheetsHub');
+
+  // Variável global para os dados
+  let data = { cats: [], nextCatId: 10, nextLinkId: 100 };
+
+  // ESCUTAR MUDANÇAS NA NUVEM EM TEMPO REAL
+  db.on('value', (snapshot) => {
+    const cloudData = snapshot.val();
+    if (cloudData) {
+      data = cloudData;
+      renderAll(); // Atualiza a interface automaticamente no PC e Tablet
+    }
+  });
+
+  // FUNÇÃO SALVAR ATUALIZADA
+  function save() {
+    db.set(data); // Envia os dados para o Realtime Database
+  }
+
+  // ... (Coloque aqui as suas funções renderAll, quickAdd, etc. do código original) ...
+</script>
+</body>
+</html>
